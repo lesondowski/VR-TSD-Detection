@@ -6,9 +6,9 @@ Training được thực hiện bằng Jupyter Notebook. Backend sử dụng cá
 
 ## Trạng thái hiện tại
 
-Repo mới có cấu trúc thư mục và tài liệu. Chưa có mã frontend, API, notebook training, dữ liệu hoặc model đã huấn luyện. Các luồng và endpoint bên dưới là thiết kế dự kiến; chưa thể chạy ứng dụng.
+Repo có cấu trúc thư mục, tài liệu và notebook phân tích dữ liệu `notebooks/preprocessing.ipynb`. Chưa có mã frontend, API, notebook training, dữ liệu hoặc model đã huấn luyện. Các luồng và endpoint bên dưới là thiết kế dự kiến; chưa thể chạy ứng dụng.
 
-Chưa thêm dependency hoặc chốt framework frontend/API ở giai đoạn này.
+Notebook tự kiểm tra và cài các thư viện phân tích còn thiếu trên Colab. Chưa chốt framework hoặc thêm dependency cho ứng dụng frontend/API.
 
 ## Mục tiêu
 
@@ -75,14 +75,26 @@ Backend chỉ phục vụ suy luận. Quá trình huấn luyện và đánh giá
 
 ## Tổ chức notebook
 
-Các notebook sau sẽ được tạo khi bắt đầu triển khai; hiện chưa có trong repo:
+Notebook phân tích hiện có và các notebook dự kiến:
 
 | Notebook dự kiến | Nội dung | Đầu ra |
 |---|---|---|
-| `01_dataset_audit_eda.ipynb` | Kiểm tra nhãn, phân bố lớp, bbox, ảnh trùng và split | Biểu đồ, báo cáo dữ liệu, manifest split |
+| `preprocessing.ipynb` (đã có) | Audit toàn bộ bản export YOLO: ảnh, nhãn, lớp, bbox, split, chất lượng và ảnh trùng | CSV, JSON, Markdown, PNG và ZIP báo cáo |
 | `02_preprocessing_features.ipynb` | Tạo crop, mẫu nền, trích xuất HOG và HSV | Dữ liệu xử lý và đặc trưng |
 | `03_train_classical_models.ipynb` | Huấn luyện, so sánh và chọn cấu hình mô hình | Model và kết quả validation |
 | `04_detection_evaluation_export.ipynb` | Ghép pipeline detection, đánh giá cuối và xuất model | Metrics, thành phần suy luận và metadata |
+
+### Chạy phân tích trên Google Colab
+
+1. Mở [Google Colab](https://colab.research.google.com/), chọn **File → Upload notebook** và tải `notebooks/preprocessing.ipynb` từ repo. Runtime CPU là đủ.
+2. Trong cell cấu hình, chọn `DATA_SOURCE`: `zip` (mặc định), `folder` hoặc `roboflow`. Với Drive, bật `MOUNT_DRIVE` và điền đường dẫn thư mục hoặc ZIP.
+3. Nếu tải trực tiếp từ Roboflow, giữ hoặc đổi workspace/project cho đúng, điền `RF_VERSION` theo bản đã Generate và thêm Colab Secret `ROBOFLOW_API_KEY`. Không ghi API key vào code. Link Annotate không thay cho một dataset version.
+4. Chạy các cell từ trên xuống. Mọi ảnh và file nhãn trong bản export được quét; chỉ phần xem ảnh minh họa lấy mẫu. Notebook không chỉnh sửa dataset hoặc training model.
+5. Xem `REPORT.md`, `summary.json`, `class_summary.csv`, `issues.csv`, các bảng ảnh trùng và hình trong `figures/`. Đặt `DOWNLOAD_REPORT=True` để tải ZIP báo cáo cuối phiên.
+
+Mỗi lần chạy tạo thư mục báo cáo riêng dưới `OUTPUT_BASE` (mặc định `/content/vrtsd_reports`). Đổi sang đường dẫn Drive sau khi mount nếu cần giữ kết quả qua các phiên Colab. Khi đưa báo cáo về repo, có thể lưu bảng ở `reports/metrics/` và ảnh ở `reports/figures/`.
+
+Notebook đọc số lớp từ `data.yaml`, phân biệt nhãn thiếu với nhãn rỗng và đánh dấu bbox sai. SHA-256 kiểm tra trùng file/pixel; pHash chỉ tìm ứng viên gần trùng cần duyệt lại. Không kết luận cùng video hoặc tự xóa ảnh từ kết quả pHash. Phạm vi phân tích là bản export cung cấp, có thể khác tổng ảnh ở workspace Annotate.
 
 Quy ước khi triển khai:
 
