@@ -139,3 +139,9 @@ Chưa tải dataset. Khi tải về, giữ dữ liệu gốc trong `data/raw/`, 
 3. Xây bước tìm vùng, đánh giá detection trên ảnh đầy đủ và xuất model.
 4. Triển khai API suy luận.
 5. Triển khai frontend và kết nối API.
+
+
+
+## Khó Khăn và Bất Cập - Nhật Ký Lỗi:
+
+1. Dataset có bbox với diện tích = 0
