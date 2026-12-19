@@ -1,0 +1,103 @@
+{
+  "notebooks": {
+    "Preprocessing.ipynb": "c850492460876f0880cae24a1c7545b577e69786bb3faba35aa6ce91bc50facd",
+    "Resnet.ipynb": "12c90732cd87bf103feaeb2bcdb625b152d9433660326faa76e1261e916bd0dc",
+    "Yolo_v26s.ipynb": "8bcb52619d9148bfabcd15f652387ad97aa13610f2e5567e7f27c9ee869b26c6"
+  },
+  "cell_numbering": "1-based; output indices are 1-based",
+  "extracted_images": [
+    {
+      "file": "eda_overview.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 17,
+      "output": 2,
+      "sha256": "7f6492c03b2e8c2f93db2b01d1027551744e87caa005ad2232d095f9bbc57ebf"
+    },
+    {
+      "file": "eda_class_distribution_1.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 19,
+      "output": 2,
+      "sha256": "3774dd178591ac7e81396e1ab051be6a32ada81b070e62e80c5ca6091e829beb"
+    },
+    {
+      "file": "eda_class_distribution_2.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 19,
+      "output": 3,
+      "sha256": "a2472821538eb7646153ac9935fbe092894103f0d1007db8cd2cc6133c87c54e"
+    },
+    {
+      "file": "eda_class_distribution_3.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 19,
+      "output": 4,
+      "sha256": "c14705e1ad3593208e385087d25d357258501103cfbb6c27ac24536317121c5c"
+    },
+    {
+      "file": "eda_class_distribution_4.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 19,
+      "output": 5,
+      "sha256": "c96cb6a2f912c4f46b49bbdbdc33160d7f14554470d627774490629318dd7ec4"
+    },
+    {
+      "file": "eda_image_dimensions.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 21,
+      "output": 3,
+      "sha256": "7ac04c8c517c9d534bfc3a7262ace46ba981945c040a465db9a367ef18d1357d"
+    },
+    {
+      "file": "eda_bbox_geometry.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 23,
+      "output": 2,
+      "sha256": "090a8d808421492237ead3ecb1f7ccb68becb586c62e61630177a6d5f61d76ae"
+    },
+    {
+      "file": "eda_signs_per_image.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 27,
+      "output": 3,
+      "sha256": "14892dbbed3711a5dea1b62097ae2ecdf1d0d12286b2d98343e628b3e7a16cbf"
+    },
+    {
+      "file": "eda_gallery_class_0.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 29,
+      "output": 1,
+      "sha256": "2bb0775562781f6f4575ad5d65bc790c2e23ac452209874d26ecb35c00a4bead"
+    },
+    {
+      "file": "eda_quality.png",
+      "notebook": "notebooks/Preprocessing.ipynb",
+      "cell": 31,
+      "output": 3,
+      "sha256": "40256a22775a160c808a84ed486b7d9c67a988edc83b721fa400a9cd9df0fa0b"
+    },
+    {
+      "file": "resnet_classifier_history.png",
+      "notebook": "notebooks/Resnet.ipynb",
+      "cell": 17,
+      "output": 33,
+      "sha256": "9caeeac53f966402b00195be9571cf2d8303082627ec77a240f75c6b13495b07"
+    },
+    {
+      "file": "fasterrcnn_history.png",
+      "notebook": "notebooks/Resnet.ipynb",
+      "cell": 19,
+      "output": 53,
+      "sha256": "aa1d19e57df815fb54d17949ab9ebc1053a9a3ee34f8e8bb796a1dba851b4d05"
+    }
+  ],
+  "derived_files": {
+    "yolo26s_epoch_metrics.csv": "Yolo_v26s.ipynb cell 19, 100 per-epoch log rows; values retain printed precision",
+    "yolo26s_best_per_class.csv": "Yolo_v26s.ipynb cell 19 best.pt validation block, aggregate + 49 classes",
+    "yolo26s_best_validation.txt": "Yolo_v26s.ipynb cell 19 best.pt validation block",
+    "resnet_classifier_epoch_metrics.csv": "Resnet.ipynb cell 17 saved DataFrame outputs",
+    "fasterrcnn_epoch_metrics.csv": "Resnet.ipynb cell 19 saved DataFrame outputs",
+    "yolo26s_validation_history.png": "Plot from yolo26s_epoch_metrics.csv; no interpolation, percentages = printed values x 100",
+    "yolo26s_training_losses.png": "Plot from yolo26s_epoch_metrics.csv; no validation-loss series is available in saved logs"
+  }
+}

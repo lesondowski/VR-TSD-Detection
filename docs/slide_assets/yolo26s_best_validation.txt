@@ -1,0 +1,56 @@
+Validating /kaggle/working/runs/detect/train-4/weights/best.pt...
+Ultralytics 8.4.245 🚀 Python-3.12.12 torch-2.8.0+cu126 CUDA:0 (Tesla T4, 14912MiB)
+YOLO26s summary (fused): 120 layers, 9,484,143 parameters, 0 gradients, 20.9 GFLOPs
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 32/32 1.8it/s 17.4s0.4s
+                   all       1598       2981      0.945      0.859      0.892      0.721
+102-cam-di-nguoc-chieu        206        300      0.974      0.739      0.869      0.632
+          103a-cam-oto         28         31      0.893      0.935      0.968      0.744
+  103b-cam-oto-re-phai          5          7      0.815      0.714       0.69      0.503
+  103c-cam-oto-re-trai          2          2      0.883          1          1       0.85
+       106-cam-oto-tai         39         41          1      0.896      0.908      0.725
+107-cam-oto-khach-va-oto-tai         31         31      0.966      0.839      0.946      0.785
+      123a-cam-re-trai         72         83      0.972      0.964      0.988      0.796
+      123b-cam-re-phai         41         50       0.84       0.76      0.806      0.629
+  124a-cam-quay-dau-xe         29         34      0.987      0.794      0.847      0.672
+124b-cam-oto-quay-dau-xe         23         37       0.92      0.378      0.428      0.299
+          125-cam-vuot         42         46      0.911      0.761      0.766      0.654
+ 127-toc-do-toi-da-100          2          2          1      0.619          1      0.925
+  127-toc-do-toi-da-20         13         13      0.975          1          1      0.874
+  127-toc-do-toi-da-30         36         36      0.958      0.972      0.993      0.881
+  127-toc-do-toi-da-40         15         15      0.878      0.959      0.984      0.693
+  127-toc-do-toi-da-50         77         96      0.922      0.865      0.919      0.713
+  127-toc-do-toi-da-60        107        154      0.938      0.864      0.918      0.687
+  127-toc-do-toi-da-70         33         34          1      0.981          1      0.831
+  127-toc-do-toi-da-80         64         73      0.958       0.94      0.957      0.766
+  127-toc-do-toi-da-90          2          3       0.92          1          1      0.867
+   128-cam-su-dung-coi         10         10       0.97          1          1      0.755
+ 130-cam-dung-va-do-xe        192        237      0.944      0.851      0.915      0.725
+        131a-cam-do-xe        200        222      0.967      0.917      0.936      0.762
+      136-cam-di-thang         14         20      0.942          1      0.983      0.766
+137-cam-re-trai-va-re-phai         44         46          1       0.93      0.931      0.778
+201-cho-ngoat-nguy-hiem         69         70       0.98      0.886      0.954      0.772
+      203-duong-bi-hep          6          6      0.807          1      0.881      0.744
+   205-duong-giao-nhau         20         20      0.896       0.95      0.934      0.801
+207-giao-nhau-voi-duong-khong-uu-tien         97         98       0.96      0.968      0.981      0.796
+208-giao-nhau-voi-duong-uu-tien         17         17          1      0.917      0.941      0.695
+209-giao-nhau-co-tin-hieu-den         33         33       0.96      0.939      0.975      0.845
+      221-duong-go-ghe         36         36          1      0.943      0.996      0.877
+224-duong-nguoi-di-bo-cat-ngang         58         58      0.949      0.956      0.981       0.81
+      225-chu-y-tre-em         23         23      0.952       0.87      0.938      0.763
+       227-cong-truong          7          7      0.837          1      0.894      0.712
+           245-di-cham         40         40       0.92       0.95       0.94      0.753
+301a-cac-xe-chi-duoc-di-thang          5         10      0.869        0.8      0.802      0.478
+301c-cac-xe-chi-duoc-re-trai          7         13      0.903          1      0.994      0.987
+301d-cac-xe-chi-duoc-re-phai-2         31         34      0.988      0.912      0.911      0.818
+302a-huong-phai-di-vong-chuong-ngai-vat-1        195        311      0.979      0.735      0.882      0.624
+303-noi-giao-nhau-chay-theo-vong-xuyen         63         67      0.995      0.955      0.956      0.813
+306-toc-do-toi-thieu-60          6          7          1      0.915          1      0.728
+  407a-duong-mot-chieu         19         20      0.987          1          1      0.851
+420-bat-dau-khu-dong-dan-cu         70        105          1      0.308      0.342      0.298
+421-ket-thuc-khu-dong-dan-cu         39         60      0.948      0.317      0.357      0.321
+423a-duong-nguoi-di-bo-sang-ngang-1        168        305          1      0.102      0.304        0.2
+437-bat-dau-duong-cao-toc          2          3      0.879          1          1      0.699
+438-ket-thuc-duong-cao-toc          4          5      0.964          1          1      0.812
+               442-cho         10         10      0.985          1          1      0.816
+Speed: 0.2ms preprocess, 8.7ms inference, 0.0ms loss, 0.5ms postprocess per image
+Results saved to /kaggle/working/runs/detect/train-4

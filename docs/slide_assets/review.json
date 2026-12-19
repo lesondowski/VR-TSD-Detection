@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-19",
+  "slides": 16,
+  "notebook_sources_unchanged": true,
+  "local_links_checked": true,
+  "readable_pngs": 14,
+  "extracted_pngs": 12,
+  "plots_from_saved_log": 2,
+  "yolo_epoch_rows": 100,
+  "yolo_class_rows_excluding_aggregate": 49,
+  "resnet_epoch_rows": 10,
+  "fasterrcnn_epoch_rows": 10,
+  "evaluation_scope": "saved notebook outputs and screenshots; no retraining or independent test run",
+  "external_image_test": "qualitative observations supplied by project author; no numerical score added",
+  "canva": {
+    "design_id": "DAHeMA_r4DM",
+    "url": "https://canva.link/w4x3yn719ir8yuz",
+    "edit_url": "https://www.canva.com/d/rRURJKe3esZaxEf",
+    "page_count": 16,
+    "review": {
+      "content_read_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "visual_preview_pages": [
+        1,
+        8,
+        13,
+        14,
+        15,
+        16
+      ],
+      "native_notebook_pngs_inserted": false,
+      "screenshots_from_chat_inserted": false
+    }
+  }
+}
