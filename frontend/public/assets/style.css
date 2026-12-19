@@ -1,0 +1,187 @@
+/* ========================================
+   1. THIẾT LẬP GIAO DIỆN TỔNG THỂ
+======================================== */
+
+.stApp {
+    background-color: #F5F7FA;
+    color: #334155;
+    font-family: "Segoe UI", sans-serif;
+}
+
+.block-container {
+    max-width: 1120px;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+
+/* ========================================
+   2. ĐỊNH DẠNG CHỮ VÀ TIÊU ĐỀ
+======================================== */
+
+h1 {
+    color: #243447 !important;
+    font-size: 2.1rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.8px;
+}
+
+h2 {
+    color: #26384A !important;
+    font-size: 1.55rem !important;
+    font-weight: 650 !important;
+}
+
+h3 {
+    color: #334E68 !important;
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+}
+
+p,
+label {
+    color: #64748B;
+    line-height: 1.6;
+}
+
+/* ========================================
+   3. ĐỊNH DẠNG ĐƯỜNG PHÂN CÁCH
+======================================== */
+
+hr {
+    border-color: #E2E8F0;
+    margin-top: 1.8rem;
+    margin-bottom: 1.8rem;
+}
+
+/* ========================================
+   4. KHU VỰC TẢI ẢNH
+======================================== */
+
+[data-testid="stFileUploader"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    background-color: #F8FAFC;
+    border: 1.5px dashed #B8C7D6;
+    border-radius: 9px;
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: #647F9B;
+}
+
+/* ========================================
+   5. ĐỊNH DẠNG CÁC NÚT CHỨC NĂNG
+======================================== */
+
+.stButton>button {
+    background-color: #607F9B;
+    color: #FFFFFF !important;
+    border: 1px solid #607F9B;
+    border-radius: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.stButton>button p {
+    color: #FFFFFF !important;
+}
+
+.stButton>button:hover {
+    background-color: #496984;
+    border-color: #496984;
+    color: #FFFFFF !important;
+}
+
+/* Định dạng nút tải ảnh kết quả */
+
+.stDownloadButton>button {
+    background-color: #FFFFFF;
+    color: #425B73 !important;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    min-height: 42px;
+    font-weight: 500;
+}
+
+.stDownloadButton>button:hover {
+    background-color: #F1F5F9;
+    border-color: #94A3B8;
+}
+
+/* ========================================
+   6. THẺ THỐNG KÊ TỔNG QUAN
+======================================== */
+
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.2rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #64748B;
+    font-weight: 500;
+}
+
+[data-testid="stMetricValue"] {
+    color: #334E68;
+    font-weight: 700;
+}
+
+/* ========================================
+   7. ĐỊNH DẠNG HÌNH ẢNH
+======================================== */
+
+[data-testid="stImage"] img {
+    border-radius: 10px;
+}
+
+/* ========================================
+   8. ĐỊNH DẠNG BẢNG DỮ LIỆU
+======================================== */
+
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* ========================================
+   9. ĐỊNH DẠNG THÔNG BÁO TRẠNG THÁI
+======================================== */
+
+[data-testid="stAlert"] {
+    border-radius: 9px;
+}
+
+/* ========================================
+   10. TÙY CHỈNH GIAO DIỆN STREAMLIT
+======================================== */
+
+/* Ẩn menu mặc định của Streamlit */
+
+#MainMenu {
+    visibility: hidden;
+}
+
+/* Ẩn chân trang mặc định */
+
+footer {
+    visibility: hidden;
+}
+
+/* Làm trong suốt thanh tiêu đề mặc định */
+
+[data-testid="stHeader"] {
+    background-color: transparent;
+}
