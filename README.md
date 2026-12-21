@@ -1,5 +1,64 @@
 # VR-TSD Detection
 
+## Cài đặt môi trường notebook
+
+File `requirements.txt` ở thư mục gốc liệt kê thư viện cho ba notebook hiện có:
+`notebooks/Preprocessing.ipynb`, `notebooks/Resnet.ipynb` và `notebooks/Yolo_v26s.ipynb`.
+Phần mô tả thiết kế bên dưới có nội dung từ giai đoạn đầu; phần cài đặt này dành cho các notebook deep learning hiện tại.
+
+### Windows PowerShell
+
+Chuẩn bị Python 3.11 hoặc 3.12. Chạy các lệnh sau tại thư mục gốc của repo:
+
+```powershell
+cd D:\AUDIT_CUA_LEE_JONG_SON\Tengroup\VR-TSD-Detection
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+```
+
+Nếu cài Python 3.11, thay `py -3.12` bằng `py -3.11`.
+
+Chọn bản PyTorch trước khi cài các thư viện còn lại. Với CPU:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+Với GPU NVIDIA, lấy lệnh cho Windows/Pip và phiên bản CUDA phù hợp từ
+[bộ chọn cài đặt PyTorch](https://pytorch.org/get-started/locally/).
+Dùng `.\.venv\Scripts\python.exe -m pip` thay cho `pip` trong lệnh đó.
+
+Sau đó cài thư viện và đăng ký kernel:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ipykernel install --user --name vr-tsd --display-name "Python (VR-TSD)"
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+Trong JupyterLab hoặc VS Code, chọn kernel **Python (VR-TSD)**. Có thể kiểm tra PyTorch bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import torch, torchvision, ultralytics; print('Torch:', torch.__version__); print('TorchVision:', torchvision.__version__); print('Ultralytics:', ultralytics.__version__); print('CUDA available:', torch.cuda.is_available())"
+```
+
+### Chuẩn bị trước khi chạy notebook
+
+- Đặt dataset trong `data/raw/`, kiểm tra `data.yaml` và sửa các đường dẫn dữ liệu, đầu ra theo máy đang dùng.
+- Các notebook có đường dẫn `/content/...` và cell dành cho Google Colab; cần điều chỉnh hoặc bỏ qua các cell đó khi chạy local. Không cài `google.colab` để thay thế môi trường Colab.
+- Khi dùng Roboflow, nhập API key bằng biến môi trường, ô nhập ẩn hoặc Colab Secrets; không ghi key vào Git.
+- Trên môi trường local đã cài dependencies, bỏ qua cell cài package đầu notebook. Các lệnh `pip install train` và `pip install utils` cũ không tương ứng với module được import trong ba notebook, nên không cần chạy.
+- `requirements.txt` phục vụ phân tích, huấn luyện và đánh giá; chưa bao gồm công cụ dựng báo cáo/slide hoặc frontend/API.
+
+Danh sách chưa khóa phiên bản và chưa được kiểm chứng bằng một lượt cài sạch. Nó không tái tạo chính xác môi trường Colab của lần train đã lưu. Sau khi cài và chạy thành công, có thể lưu môi trường thực tế:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip freeze > requirements-local.lock.txt
+```
+
+Tham khảo cách cài chính thức: [Ultralytics](https://docs.ultralytics.com/quickstart/) và [PyTorch](https://pytorch.org/get-started/locally/).
+
 Dự án nhận diện biển báo giao thông Việt Nam trong ảnh bằng xử lý ảnh và machine learning cổ điển. Người dùng tải ảnh qua frontend; frontend gọi API để nhận danh sách biển báo và vị trí từng biển trong ảnh.
 
 Training được thực hiện bằng Jupyter Notebook. Backend sử dụng các thành phần đã xuất sau training để dự đoán.

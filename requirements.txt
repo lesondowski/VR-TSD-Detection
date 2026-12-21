@@ -1,0 +1,28 @@
+# Dependencies for Preprocessing.ipynb, Resnet.ipynb and Yolo_v26s.ipynb.
+# Python 3.11 or 3.12. This is a dependency list, not a tested lockfile.
+# Install the appropriate torch/torchvision build first for CUDA support.
+torch
+torchvision
+ultralytics
+roboflow
+
+# Image processing, augmentation and dataset configuration.
+numpy
+pandas
+Pillow
+opencv-python
+albumentations
+PyYAML
+
+# Evaluation and visualization.
+scikit-learn
+pycocotools
+matplotlib
+seaborn
+tqdm
+
+# Local notebook environment.
+jupyterlab
+ipykernel
+ipython
+ipywidgets
