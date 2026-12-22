@@ -1,206 +1,195 @@
 # VR-TSD Detection
 
-## Cài đặt môi trường notebook
+Ứng dụng phát hiện và phân loại biển báo giao thông Việt Nam trong ảnh. Dự án gồm notebook thử nghiệm mô hình, API suy luận bằng FastAPI và giao diện Streamlit.
 
-File `requirements.txt` ở thư mục gốc liệt kê thư viện cho ba notebook hiện có:
-`notebooks/Preprocessing.ipynb`, `notebooks/Resnet.ipynb` và `notebooks/Yolo_v26s.ipynb`.
-Phần mô tả thiết kế bên dưới có nội dung từ giai đoạn đầu; phần cài đặt này dành cho các notebook deep learning hiện tại.
+Người dùng tải ảnh lên, nhận ảnh có bounding box, tên lớp, độ tin cậy và thống kê số biển báo. API trả kết quả JSON để tích hợp với ứng dụng khác.
 
-### Windows PowerShell
+## Chức năng
 
-Chuẩn bị Python 3.11 hoặc 3.12. Chạy các lệnh sau tại thư mục gốc của repo:
+- Nhận ảnh JPG, JPEG hoặc PNG, tối đa `10 × 1024 × 1024` byte.
+- Phát hiện vị trí, phân loại và đếm biển báo theo từng lớp.
+- Hiển thị ảnh đầu vào, ảnh có bounding box và bảng chi tiết kết quả.
+- Tải ảnh kết quả dạng JPEG.
+- Kiểm tra định dạng, nội dung ảnh và xử lý lỗi yêu cầu.
 
-```powershell
-cd D:\AUDIT_CUA_LEE_JONG_SON\Tengroup\VR-TSD-Detection
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-```
+## Thành phần
 
-Nếu cài Python 3.11, thay `py -3.12` bằng `py -3.11`.
+| Thành phần | Công nghệ | Vai trò |
+| --- | --- | --- |
+| Backend | FastAPI, Ultralytics, Pillow | Kiểm tra ảnh, chạy YOLO và trả JSON |
+| Frontend | Streamlit, Requests, pandas | Tải ảnh, gọi API và hiển thị kết quả |
+| Notebook | PyTorch, torchvision, Ultralytics, Roboflow | Chuẩn bị dữ liệu, huấn luyện và đánh giá |
+| Kiểm thử | pytest, FastAPI TestClient, HTTPX | Kiểm tra API và cấu trúc kết quả |
 
-Chọn bản PyTorch trước khi cài các thư viện còn lại. Với CPU:
+Luồng xử lý: **Ảnh → Streamlit → FastAPI → YOLO → JSON → hiển thị kết quả**.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-```
-
-Với GPU NVIDIA, lấy lệnh cho Windows/Pip và phiên bản CUDA phù hợp từ
-[bộ chọn cài đặt PyTorch](https://pytorch.org/get-started/locally/).
-Dùng `.\.venv\Scripts\python.exe -m pip` thay cho `pip` trong lệnh đó.
-
-Sau đó cài thư viện và đăng ký kernel:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m ipykernel install --user --name vr-tsd --display-name "Python (VR-TSD)"
-.\.venv\Scripts\python.exe -m jupyterlab
-```
-
-Trong JupyterLab hoặc VS Code, chọn kernel **Python (VR-TSD)**. Có thể kiểm tra PyTorch bằng:
-
-```powershell
-.\.venv\Scripts\python.exe -c "import torch, torchvision, ultralytics; print('Torch:', torch.__version__); print('TorchVision:', torchvision.__version__); print('Ultralytics:', ultralytics.__version__); print('CUDA available:', torch.cuda.is_available())"
-```
-
-### Chuẩn bị trước khi chạy notebook
-
-- Đặt dataset trong `data/raw/`, kiểm tra `data.yaml` và sửa các đường dẫn dữ liệu, đầu ra theo máy đang dùng.
-- Các notebook có đường dẫn `/content/...` và cell dành cho Google Colab; cần điều chỉnh hoặc bỏ qua các cell đó khi chạy local. Không cài `google.colab` để thay thế môi trường Colab.
-- Khi dùng Roboflow, nhập API key bằng biến môi trường, ô nhập ẩn hoặc Colab Secrets; không ghi key vào Git.
-- Trên môi trường local đã cài dependencies, bỏ qua cell cài package đầu notebook. Các lệnh `pip install train` và `pip install utils` cũ không tương ứng với module được import trong ba notebook, nên không cần chạy.
-- `requirements.txt` phục vụ phân tích, huấn luyện và đánh giá; chưa bao gồm công cụ dựng báo cáo/slide hoặc frontend/API.
-
-Danh sách chưa khóa phiên bản và chưa được kiểm chứng bằng một lượt cài sạch. Nó không tái tạo chính xác môi trường Colab của lần train đã lưu. Sau khi cài và chạy thành công, có thể lưu môi trường thực tế:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip freeze > requirements-local.lock.txt
-```
-
-Tham khảo cách cài chính thức: [Ultralytics](https://docs.ultralytics.com/quickstart/) và [PyTorch](https://pytorch.org/get-started/locally/).
-
-Dự án nhận diện biển báo giao thông Việt Nam trong ảnh bằng xử lý ảnh và machine learning cổ điển. Người dùng tải ảnh qua frontend; frontend gọi API để nhận danh sách biển báo và vị trí từng biển trong ảnh.
-
-Training được thực hiện bằng Jupyter Notebook. Backend sử dụng các thành phần đã xuất sau training để dự đoán.
-
-## Trạng thái hiện tại
-
-Repo có cấu trúc thư mục, tài liệu và notebook phân tích dữ liệu `notebooks/preprocessing.ipynb`. Chưa có mã frontend, API, notebook training, dữ liệu hoặc model đã huấn luyện. Các luồng và endpoint bên dưới là thiết kế dự kiến; chưa thể chạy ứng dụng.
-
-Notebook tự kiểm tra và cài các thư viện phân tích còn thiếu trên Colab. Chưa chốt framework hoặc thêm dependency cho ứng dụng frontend/API.
-
-## Mục tiêu
-
-- Nhận một ảnh đầu vào, hỗ trợ ảnh có nhiều biển báo hoặc không có biển báo.
-- Xác định loại biển và khung bao của từng biển.
-- Hiển thị ảnh có chú thích, danh sách biển và số lượng theo loại.
-- Thử nghiệm HOG, đặc trưng màu HSV và các mô hình như Linear SVM, SVM RBF, Random Forest bằng notebook.
-- Đánh giá riêng khả năng phân loại trên crop và khả năng phát hiện trên ảnh đầy đủ.
-
-## Cấu trúc thư mục
+## Cấu trúc chính
 
 ```text
 VR-TSD-Detection/
-├── README.md
-├── .gitignore
-├── frontend/
-│   ├── public/
-│   │   └── assets/         # Tài nguyên tĩnh của giao diện
-│   └── src/
-│       ├── components/    # Thành phần giao diện dùng lại
-│       ├── pages/         # Trang tải ảnh và xem kết quả
-│       ├── services/      # Gọi API backend
-│       └── styles/        # Định dạng giao diện
 ├── backend/
-│   └── app/
-│       ├── api/
-│       │   └── routes/    # Endpoint kiểm tra dịch vụ và nhận diện ảnh
-│       ├── core/          # Cấu hình, đường dẫn model và thiết lập ứng dụng
-│       ├── schemas/       # Định nghĩa dữ liệu request/response
-│       ├── services/      # Điều phối xử lý ảnh và trả kết quả
-│       └── ml/            # Tìm vùng, tiền xử lý, đặc trưng và suy luận
-├── notebooks/             # EDA, thử nghiệm, training và đánh giá
-├── configs/               # Cấu hình dữ liệu, đặc trưng và thí nghiệm
+│   ├── app/
+│   │   ├── api/routes/prediction.py       # Endpoint nhận diện
+│   │   ├── core/model_loader.py          # Cấu hình và nạp trọng số
+│   │   ├── schemas/prediction.py         # Schema phản hồi
+│   │   ├── services/prediction_service.py
+│   │   └── main.py                      # Ứng dụng FastAPI
+│   ├── pytest.ini
+│   └── requirements.txt
+├── frontend/
+│   ├── components/result_display.py     # Hiển thị kết quả
+│   ├── public/assets/style.css
+│   ├── services/api_client.py           # Gọi backend
+│   ├── app.py                           # Ứng dụng Streamlit
+│   └── requirements.txt
+├── notebooks/
+│   ├── Preprocessing.ipynb
+│   ├── Resnet.ipynb
+│   └── Yolo_v26s.ipynb
 ├── data/
-│   ├── raw/               # Dataset gốc: ảnh, nhãn và metadata tải về
-│   ├── processed/         # Crop, đặc trưng và dữ liệu sau xử lý
-│   └── splits/            # Manifest ảnh/nhóm nguồn của train, val, test
-├── models/                # Model, bộ chuẩn hóa và ánh xạ nhãn đã xuất
-├── reports/
-│   ├── figures/           # Biểu đồ EDA, confusion matrix, ảnh minh họa
-│   └── metrics/           # Kết quả phân loại, detection và tốc độ
-├── docs/                  # Tài liệu dữ liệu, thiết kế và hợp đồng API
-└── tests/
-    ├── api/               # Kiểm tra API khi triển khai
-    └── ml/                # Kiểm tra pipeline suy luận khi triển khai
+│   ├── raw/
+│   ├── processed/
+│   └── splits/
+├── models/                              # Trọng số đặt cục bộ
+├── tests/api/                           # Test API và ảnh đầu vào
+└── requirements.txt                     # Thư viện cho notebook
 ```
 
-Các thư mục rỗng có file `.gitkeep` để Git lưu được cấu trúc. Các chú thích trong cây mô tả trách nhiệm dự kiến, chưa phải chức năng đã triển khai.
+## Cài đặt và chạy
 
-## Luồng hệ thống dự kiến
+Các lệnh dưới đây dành cho Windows PowerShell, bắt đầu tại thư mục gốc của repository. Chuẩn bị Python 3.11 hoặc 3.12; ví dụ sử dụng Python 3.12.
 
-```text
-Frontend: tải ảnh
-    → API: tiếp nhận ảnh
-    → Sinh các vùng nghi có biển báo
-    → Tiền xử lý và trích xuất đặc trưng
-    → Model phân loại biển báo hoặc nền
-    → Lọc kết quả và loại khung trùng bằng NMS
-    → API: trả danh sách biển và tọa độ
-    → Frontend: vẽ khung, hiển thị tên và số lượng
+Backend và frontend dùng môi trường riêng vì requirements hiện yêu cầu hai phiên bản Pillow khác nhau: backend `13.0.0`, frontend `12.0.0`.
+
+### 1. Chuẩn bị trọng số
+
+Cấu hình hiện tại trong [model_loader.py](backend/app/core/model_loader.py) nạp `models/VRSTDRBF.pt`. Đặt trọng số YOLO tương ứng vào đường dẫn này trước khi chạy API.
+
+Mô hình được chọn sau quá trình thử nghiệm là `VRSTDv26s_Best.pt`. Để dùng file này cho API, đặt trọng số vào `models/` và sửa:
+
+```python
+# backend/app/core/model_loader.py
+MODEL_PATH = PROJECT_ROOT / "models" / "VRSTDv26s_Best.pt"
 ```
 
-Backend chỉ phục vụ suy luận. Quá trình huấn luyện và đánh giá được thực hiện trong `notebooks/`.
+Trọng số trong `models/` không được theo dõi bằng Git, ngoại trừ `.gitkeep`; clone repository không tự cung cấp model. Backend nạp mô hình một lần khi import service và không khởi động được nếu thiếu file. Khởi động lại backend sau khi đổi trọng số hoặc cấu hình.
 
-## Tổ chức notebook
+### 2. Backend
 
-Notebook phân tích hiện có và các notebook dự kiến:
+Chạy tại thư mục gốc:
 
-| Notebook dự kiến | Nội dung | Đầu ra |
-|---|---|---|
-| `preprocessing.ipynb` (đã có) | Audit toàn bộ bản export YOLO: ảnh, nhãn, lớp, bbox, split, chất lượng và ảnh trùng | CSV, JSON, Markdown, PNG và ZIP báo cáo |
-| `02_preprocessing_features.ipynb` | Tạo crop, mẫu nền, trích xuất HOG và HSV | Dữ liệu xử lý và đặc trưng |
-| `03_train_classical_models.ipynb` | Huấn luyện, so sánh và chọn cấu hình mô hình | Model và kết quả validation |
-| `04_detection_evaluation_export.ipynb` | Ghép pipeline detection, đánh giá cuối và xuất model | Metrics, thành phần suy luận và metadata |
+```powershell
+py -3.12 -m venv backend/.venv
+./backend/.venv/Scripts/python.exe -m pip install --upgrade pip
+./backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+./backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
 
-### Chạy phân tích trên Google Colab
+- Swagger UI: <http://127.0.0.1:8000/docs>
+- Kiểm tra dịch vụ: <http://127.0.0.1:8000/api/v1/health>
 
-1. Mở [Google Colab](https://colab.research.google.com/), chọn **File → Upload notebook** và tải `notebooks/preprocessing.ipynb` từ repo. Runtime CPU là đủ.
-2. Trong cell cấu hình, chọn `DATA_SOURCE`: `zip` (mặc định), `folder` hoặc `roboflow`. Với Drive, bật `MOUNT_DRIVE` và điền đường dẫn thư mục hoặc ZIP.
-3. Nếu tải trực tiếp từ Roboflow, giữ hoặc đổi workspace/project cho đúng, điền `RF_VERSION` theo bản đã Generate và thêm Colab Secret `ROBOFLOW_API_KEY`. Không ghi API key vào code. Link Annotate không thay cho một dataset version.
-4. Chạy các cell từ trên xuống. Mọi ảnh và file nhãn trong bản export được quét; chỉ phần xem ảnh minh họa lấy mẫu. Notebook không chỉnh sửa dataset hoặc training model.
-5. Xem `REPORT.md`, `summary.json`, `class_summary.csv`, `issues.csv`, các bảng ảnh trùng và hình trong `figures/`. Đặt `DOWNLOAD_REPORT=True` để tải ZIP báo cáo cuối phiên.
+### 3. Frontend
 
-Mỗi lần chạy tạo thư mục báo cáo riêng dưới `OUTPUT_BASE` (mặc định `/content/vrtsd_reports`). Đổi sang đường dẫn Drive sau khi mount nếu cần giữ kết quả qua các phiên Colab. Khi đưa báo cáo về repo, có thể lưu bảng ở `reports/metrics/` và ảnh ở `reports/figures/`.
+Mở terminal thứ hai tại thư mục gốc:
 
-Notebook đọc số lớp từ `data.yaml`, phân biệt nhãn thiếu với nhãn rỗng và đánh dấu bbox sai. SHA-256 kiểm tra trùng file/pixel; pHash chỉ tìm ứng viên gần trùng cần duyệt lại. Không kết luận cùng video hoặc tự xóa ảnh từ kết quả pHash. Phạm vi phân tích là bản export cung cấp, có thể khác tổng ảnh ở workspace Annotate.
+```powershell
+py -3.12 -m venv frontend/.venv
+./frontend/.venv/Scripts/python.exe -m pip install --upgrade pip
+./frontend/.venv/Scripts/python.exe -m pip install -r frontend/requirements.txt
+./frontend/.venv/Scripts/python.exe -m streamlit run frontend/app.py --server.port 8501
+```
 
-Quy ước khi triển khai:
+Truy cập <http://localhost:8501>, tải ảnh lên và chọn **Bắt đầu nhận diện**.
 
-- Chia tập theo ảnh gốc hoặc nhóm video trước khi tạo crop và augmentation.
-- Chỉ fit bộ chuẩn hóa, PCA nếu dùng và mô hình trên dữ liệu train.
-- Chọn cấu hình bằng validation; giữ test cho đánh giá cuối.
-- Dùng cùng quy trình tiền xử lý và trích xuất đặc trưng giữa notebook và backend.
-- Khi xuất model, lưu kèm bộ chuẩn hóa, ánh xạ nhãn, cấu hình đặc trưng, ngưỡng và phiên bản thư viện.
-- Backend nạp các thành phần đã xuất từ `models/`; không chạy notebook trong request.
+Frontend hiện gọi địa chỉ cố định `http://127.0.0.1:8000/api/v1/predictions/`, timeout 120 giây. Khi đổi địa chỉ hoặc cổng backend, sửa `API_URL` trong [api_client.py](frontend/services/api_client.py).
 
-## Frontend và API
+## API
 
-Frontend dự kiến có phần tải ảnh, xem trước ảnh, trạng thái xử lý, ảnh có khung nhận diện và danh sách kết quả. Mã gọi backend sẽ nằm trong `frontend/src/services/`.
+| Phương thức | Đường dẫn | Chức năng |
+| --- | --- | --- |
+| `GET` | `/` | Trạng thái ứng dụng |
+| `GET` | `/api/v1/health` | Kiểm tra dịch vụ |
+| `POST` | `/api/v1/predictions/` | Nhận diện biển báo trong một ảnh |
 
-Hợp đồng API ban đầu dự kiến:
+### Gửi ảnh
 
-| Phương thức | Endpoint | Vai trò |
-|---|---|---|
-| `GET` | `/api/v1/health` | Kiểm tra API và trạng thái sẵn sàng của model |
-| `POST` | `/api/v1/predict` | Nhận một ảnh qua multipart/form-data, trường `image`; trả kết quả nhận diện |
+Endpoint nhận `multipart/form-data`, trường bắt buộc có tên **`file`**. Khi backend đang chạy, gọi từ thư mục gốc:
 
-Response nhận diện dự kiến gồm kích thước ảnh, tổng số biển, số lượng theo loại và danh sách detection. Mỗi detection gồm ID lớp, tên lớp, tên hiển thị, điểm dự đoán và bbox `[x_min, y_min, x_max, y_max]` theo pixel của ảnh đầu vào đã áp dụng hướng EXIF. Frontend phải hiển thị ảnh theo cùng quy ước hướng và quy đổi tọa độ khi thay đổi kích thước hiển thị.
+```powershell
+curl.exe -X POST "http://127.0.0.1:8000/api/v1/predictions/" -F "file=@tests/api/test_images/traffic_signs.png" -o prediction.json
+```
 
-Ảnh không phát hiện biển sẽ trả danh sách detection rỗng và tổng số bằng 0. Điểm SVM chưa hiệu chỉnh không được hiển thị như xác suất phần trăm.
+Lệnh lưu phản hồi vào `prediction.json`. Phản hồi chứa hai ảnh Base64 nên có thể dài.
 
-Địa chỉ API, cấu hình CORS và đường dẫn model sẽ được cấu hình khi triển khai.
+### Phản hồi
 
-## Dataset
+| Trường | Nội dung |
+| --- | --- |
+| `status` | `success` hoặc `failed` |
+| `success` | Giá trị boolean |
+| `message` | Thông báo xử lý |
+| `data.images.original` | Ảnh đầu vào sau chuyển RGB và mã hóa JPEG, dạng Data URL Base64 |
+| `data.images.annotated` | Ảnh có bounding box, dạng Data URL Base64 |
+| `data.image_size` | `height`, `width` của ảnh đầu vào, đơn vị pixel |
+| `data.total_detections` | Tổng số đối tượng được phát hiện |
+| `data.class_counts` | Ánh xạ tên lớp sang số lượng |
+| `data.detections` | Danh sách đối tượng, mỗi đối tượng có `class_id`, `class_name`, `confidence`, `bbox` |
 
-- Repository tham khảo: [VR-TSD Vietnamese Traffic Sign Recognition](https://github.com/LinhNhat07/VR-TSD-Vietnamese-Traffic-Sign-Recognition).
-- Dataset: [VR-TSD trên Roboflow](https://universe.roboflow.com/vietnam-traffic-sign-recognition-benchmark/vr-tsd).
-- Phiên bản khảo sát ban đầu dự kiến: [v2](https://universe.roboflow.com/vietnam-traffic-sign-recognition-benchmark/vr-tsd/dataset/2).
+`bbox` gồm `x1`, `y1`, `x2`, `y2`: tọa độ góc trên trái và góc dưới phải trên ảnh đầu vào, đơn vị pixel. `confidence` dùng thang 0–1; tên lớp lấy từ trọng số đang nạp.
 
-Chưa tải dataset. Khi tải về, giữ dữ liệu gốc trong `data/raw/`, ghi lại phiên bản và xác minh số lớp từ file cấu hình cùng nhãn thực tế. Không dùng cố định danh sách lớp của mã demo cho model mới.
+Ngưỡng confidence hiện là `0.25`, đặt trong [prediction_service.py](backend/app/services/prediction_service.py). Khi không phát hiện biển báo, API vẫn trả HTTP `200`, `total_detections = 0`, `class_counts = {}` và `detections = []`.
 
-`.gitignore` loại nội dung dữ liệu gốc, dữ liệu xử lý, model đã xuất và cache khỏi Git. File `.gitkeep` được giữ lại. Các manifest nhỏ trong `data/splits/`, cấu hình và kết quả báo cáo có thể được quản lý phiên bản; không đưa ảnh hoặc model lớn vào các thư mục này.
+### Mã lỗi
 
-## Thứ tự triển khai tiếp theo
+| HTTP | Trường hợp |
+| --- | --- |
+| `400` | Phần mở rộng không được hỗ trợ hoặc nội dung ảnh không hợp lệ |
+| `413` | File vượt giới hạn dung lượng |
+| `422` | Thiếu trường `file` hoặc dữ liệu yêu cầu không hợp lệ |
+| `500` | Lỗi suy luận hoặc xử lý nội bộ |
 
-1. Tải và kiểm tra dataset; hoàn thành notebook EDA.
-2. Chuẩn bị crop, đặc trưng và baseline phân loại.
-3. Xây bước tìm vùng, đánh giá detection trên ảnh đầy đủ và xuất model.
-4. Triển khai API suy luận.
-5. Triển khai frontend và kết nối API.
+Phản hồi lỗi dùng `status = "failed"`, `success = false`, `message` mô tả lỗi và `data = null`.
 
+## Dữ liệu và huấn luyện
 
+Dự án sử dụng bộ dữ liệu biển báo Việt Nam VR-TSD, tải và xử lý qua Roboflow. Các phiên bản có thể khác nhau về số lớp, số ảnh và cách chia tập; cần đối chiếu `data.yaml` của đúng bản xuất khi huấn luyện hoặc so sánh kết quả.
 
-## Khó Khăn và Bất Cập - Nhật Ký Lỗi:
+| Notebook | Nội dung |
+| --- | --- |
+| [Preprocessing.ipynb](notebooks/Preprocessing.ipynb) | Tải, khảo sát và kiểm tra dữ liệu |
+| [Resnet.ipynb](notebooks/Resnet.ipynb) | ResNet-50 phân loại ảnh cắt; Faster R-CNN với backbone ResNet-50-FPN để phát hiện đối tượng |
+| [Yolo_v26s.ipynb](notebooks/Yolo_v26s.ipynb) | Huấn luyện và đánh giá YOLO26s |
 
-1. Dataset có bbox với diện tích = 0
+Cài môi trường notebook riêng tại thư mục gốc:
+
+```powershell
+py -3.12 -m venv .venv
+./.venv/Scripts/python.exe -m pip install --upgrade pip
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+./.venv/Scripts/python.exe -m jupyterlab
+```
+
+`requirements.txt` ở gốc dành cho notebook, không thay thế hai file requirements của ứng dụng và chưa phải lockfile môi trường. Nếu huấn luyện bằng GPU, cần cài bản PyTorch/torchvision phù hợp với môi trường CUDA.
+
+Trước khi chạy, kiểm tra cấu hình workspace/project/version Roboflow, thông tin xác thực, đường dẫn dataset và `data.yaml`. Notebook có cell dùng đường dẫn Colab/Kaggle (`/content`, `/kaggle`) và cấu hình CUDA; cần điều chỉnh theo môi trường thực tế trước khi chạy trên Windows. Không đưa khóa truy cập vào Git.
+
+Dữ liệu trong `data/raw/`, `data/processed/` và trọng số trong `models/` được bỏ qua trong Git, ngoại trừ các file `.gitkeep`. Huấn luyện thực hiện trong notebook; backend nạp trọng số và chạy suy luận.
+
+## Kiểm thử API
+
+Sau khi cài backend và chuẩn bị trọng số, chạy từ thư mục gốc:
+
+```powershell
+cd backend
+./.venv/Scripts/python.exe -m pytest ../tests/api -q
+```
+
+Các test hiện có kiểm tra health check, thiếu file, định dạng không được hỗ trợ, ảnh hỏng, file quá lớn, phản hồi nhận diện và ảnh không có biển báo. Test dùng `TestClient`, không cần khởi động Uvicorn riêng, nhưng vẫn nạp mô hình thật khi import ứng dụng. Kết quả kiểm thử suy luận phụ thuộc trọng số đang cấu hình.
+
+## Xử lý lỗi thường gặp
+
+- **Không tìm thấy model:** kiểm tra `MODEL_PATH` và file trọng số tương ứng.
+- **Frontend không kết nối được:** bảo đảm backend đã chạy và `API_URL` trỏ đúng địa chỉ.
+- **`No module named app`:** chạy Uvicorn tại thư mục gốc với `--app-dir backend` như hướng dẫn.
+- **Xung đột thư viện:** dùng môi trường riêng cho backend, frontend và notebook.
+- **Lỗi CUDA trong notebook:** kiểm tra GPU, bản PyTorch/torchvision và cấu hình `device` trong cell huấn luyện.
